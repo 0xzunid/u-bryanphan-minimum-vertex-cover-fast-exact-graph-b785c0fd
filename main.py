@@ -103,10 +103,13 @@ def solve(n, adj):
             best += 1
             blocked |= adj[v] | BIT[v]
 
+    ca = cadj
+
     def expand(cand, depth):
         nonlocal best
         # Greedy colouring of cand in the complement graph.
         classes = []
+        append = classes.append
         m = cand
         while m:
             cls = 0
@@ -116,8 +119,8 @@ def solve(n, adj):
                 v = lsb.bit_length() - 1
                 cls |= lsb
                 m ^= lsb
-                avail &= ~(lsb | cadj[v])
-            classes.append(cls)
+                avail &= ~(lsb | ca[v])
+            append(cls)
         for ci in range(len(classes) - 1, -1, -1):
             if depth + ci + 1 <= best:
                 return
@@ -129,7 +132,7 @@ def solve(n, adj):
                 v = lsb.bit_length() - 1
                 cls ^= lsb
                 cand ^= lsb
-                new = cand & cadj[v]
+                new = cand & ca[v]
                 if new:
                     expand(new, depth + 1)
                 elif depth + 1 > best:
@@ -147,6 +150,8 @@ def main():
         nums = list(map(int, fh.read().split()))
 
     answers = []
+    append = answers.append
+    bit = BIT
     i = 1
     for _ in range(nums[0]):
         n, m = nums[i], nums[i + 1]
@@ -155,9 +160,9 @@ def main():
         for _ in range(m):
             u, v = nums[i], nums[i + 1]
             i += 2
-            adj[u] |= BIT[v]
-            adj[v] |= BIT[u]
-        answers.append(str(solve(n, adj)))
+            adj[u] |= bit[v]
+            adj[v] |= bit[u]
+        append(str(solve(n, adj)))
 
     out_name = name[:-3] + ".out"
     with open(os.path.join(out_dir, out_name), "w") as fh:
